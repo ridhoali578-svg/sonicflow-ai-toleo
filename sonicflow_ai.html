@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONICFLOW AI — AI Audio Enhancer & Mastering Studio by TOLEO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            daw: {
+              bg: '#0b0e14',
+              panel: '#121722',
+              card: '#181f2e',
+              border: '#242e42',
+              accent: '#06b6d4',
+              accent2: '#8b5cf6',
+              success: '#10b981',
+              warn: '#f59e0b',
+              danger: '#ef4444',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    input[type="range"].daw-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].daw-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"].daw-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #06b6d4;
+      border: 2px solid #f8fafc;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.55);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    input[type="range"].daw-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #22d3ee;
+    }
+    input[type="range"].daw-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"].daw-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #06b6d4;
+      border: 2px solid #f8fafc;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.55);
+    }
+
+    .eq-slider-wrapper {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    input[type="range"].eq-vertical {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 130px;
+      height: 6px;
+      transform: rotate(-90deg);
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].eq-vertical::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"].eq-vertical::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border: 1px solid #e0f2fe;
+      margin-top: -4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    input[type="range"].eq-vertical::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"].eq-vertical::-moz-range-thumb {
+      width: 18px;
+      height: 12px;
+      border-radius: 4px;
+      background: #0ea5e9;
+      border: 1px solid #e0f2fe;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #242e42;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="bg-daw-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <header class="border-b border-daw-border bg-daw-panel/95 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative overflow-hidden px-3.5 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 border border-white/15 select-none">
+          <svg class="absolute inset-0 w-full h-full text-white/35 pointer-events-none" viewBox="0 0 84 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 10H84M0 17H84M0 24H84M0 31H84M0 38H84" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.4"/>
+            <path d="M21 33V10L41 6V29" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="17.5" cy="33.5" rx="5.2" ry="3.6" transform="rotate(-18 17.5 33.5)" fill="currentColor"/>
+            <ellipse cx="37.5" cy="29.5" rx="5.2" ry="3.6" transform="rotate(-18 37.5 29.5)" fill="currentColor"/>
+            <path d="M64 31V9" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M64 9C70 11 73 15 71 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="60.5" cy="31.5" rx="5.2" ry="3.6" transform="rotate(-18 60.5 31.5)" fill="currentColor"/>
+          </svg>
+          <span class="relative z-10 font-mono font-extrabold text-xs sm:text-sm tracking-widest text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">TOLEO</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">SONICFLOW <span class="text-cyan-400">AI</span></h1>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">Pro Mastering</span>
+          </div>
+          <p class="text-xs text-slate-400">AI Audio Enhancer & Mastering Studio by TOLEO</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div id="fileBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-daw-card border border-daw-border text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="fileNameDisplay" class="font-mono text-slate-200 max-w-[140px] sm:max-w-[220px] truncate">Belum ada audio</span>
+          <span id="fileMetaDisplay" class="text-slate-400 hidden md:inline">• 44.1kHz</span>
+        </div>
+
+        <button id="btnLoadDemoTop" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Muat Audio Demo</span>
+        </button>
+
+        <label for="audioFileInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white shadow-lg shadow-cyan-600/20 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Unggah Musik</span>
+        </label>
+        <input id="audioFileInput" type="file" accept="audio/mp3,audio/wav,audio/ogg,audio/m4a,audio/mpeg,audio/x-m4a,audio/*" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <section id="dropzoneSection" class="rounded-2xl border-2 border-dashed border-slate-700 hover:border-cyan-500/70 bg-daw-panel/70 transition-all p-6 sm:p-10 text-center">
+      <div class="max-w-xl mx-auto space-y-4">
+        <div class="relative overflow-hidden w-28 h-16 mx-auto rounded-2xl bg-gradient-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-500/40 flex items-center justify-center shadow-inner select-none">
+          <svg class="absolute inset-0 w-full h-full text-cyan-300/35 pointer-events-none" viewBox="0 0 112 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 14H112M0 23H112M0 32H112M0 41H112M0 50H112" stroke="currentColor" stroke-width="1" stroke-opacity="0.4"/>
+            <path d="M28 48V14L54 8V42" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="23.5" cy="48.5" rx="6.8" ry="4.6" transform="rotate(-18 23.5 48.5)" fill="currentColor"/>
+            <ellipse cx="49.5" cy="42.5" rx="6.8" ry="4.6" transform="rotate(-18 49.5 42.5)" fill="currentColor"/>
+            <path d="M84 45V13" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M84 13C92 15.5 96 21 93.5 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="79.5" cy="45.5" rx="6.8" ry="4.6" transform="rotate(-18 79.5 45.5)" fill="currentColor"/>
+          </svg>
+          <span class="relative z-10 font-mono font-extrabold text-base sm:text-lg tracking-widest text-cyan-200 drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]">TOLEO</span>
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Tarik & Lepas File Musik Anda di Sini</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Mendukung format <span class="text-slate-200 font-medium">MP3, WAV, OGG, M4A</span>. Semua pemrosesan audio dilakukan secara lokal di browser Anda dengan kualitas studio.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button id="btnBrowseDropzone" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-sm font-semibold text-white shadow-lg shadow-cyan-500/25 transition">
+            Pilih File Audio
+          </button>
+          <button id="btnDemoDropzone" type="button" class="px-5 py-2.5 rounded-xl bg-daw-card hover:bg-slate-800 border border-slate-700 text-sm font-medium text-cyan-300 transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+            <span>Coba Lagu Demo Instan (110 BPM)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div id="studioWorkspace" class="hidden space-y-5">
+
+      <section class="rounded-2xl bg-daw-panel border border-daw-border p-4 shadow-xl">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button id="btnPlayPause" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition">
+              <svg id="iconPlay" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+              <svg id="iconPause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+              </svg>
+              <span id="playPauseLabel">Putar</span>
+            </button>
+
+            <button id="btnStop" type="button" class="p-2.5 rounded-xl bg-daw-card hover:bg-slate-800 border border-daw-border text-slate-300 transition" title="Hentikan & Kembali ke Awal">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <rect x="5" y="5" width="10" height="10" rx="1.5" />
+              </svg>
+            </button>
+
+            <button id="btnLoop" type="button" class="px-3 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Ulangi Lagu Otomatis">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Loop: Aktif</span>
+            </button>
+
+            <div class="px-3.5 py-2 rounded-xl bg-daw-bg border border-daw-border font-mono text-xs sm:text-sm text-cyan-300">
+              <span id="currentTimeText">00:00</span>
+              <span class="text-slate-500 mx-1">/</span>
+              <span id="durationTimeText" class="text-slate-400">00:00</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-center gap-2 p-1.5 rounded-2xl bg-daw-bg border border-daw-border">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pl-2 hidden sm:inline">Bandingkan:</span>
+            <button id="btnModeOriginal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white">
+              A • Original (Bypass)
+            </button>
+            <button id="btnModeEnhanced" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-md shadow-cyan-500/20">
+              B • AI Enhanced
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap justify-end">
+            <button id="btnAiAnalyze" type="button" class="px-3.5 py-2.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>AI Auto-Analyze</span>
+            </button>
+
+            <div class="flex items-center rounded-xl bg-daw-bg border border-daw-border p-0.5">
+              <select id="exportFormatSelect" aria-label="Format Ekspor Audio" class="bg-transparent text-xs font-mono font-semibold text-cyan-300 px-2.5 py-2 focus:outline-none cursor-pointer">
+                <option value="mp3-320" class="bg-slate-900 text-slate-100">MP3 • 320 kbps</option>
+                <option value="mp3-192" class="bg-slate-900 text-slate-100">MP3 • 192 kbps</option>
+                <option value="wav-16" class="bg-slate-900 text-slate-100">WAV • Lossless</option>
+              </select>
+              <button id="btnExportAudio" type="button" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-cyan-500/25 transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span id="exportBtnText">Render & Unduh</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-9 rounded-2xl bg-daw-panel border border-daw-border p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Waveform & Real-Time Spectrum</span>
+              <span id="activeChainBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">MODE: AI ENHANCED AKTIF</span>
+            </div>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Klik pada waveform untuk melompat ke bagian lagu</span>
+          </div>
+
+          <div id="waveformContainer" class="relative h-28 rounded-xl bg-daw-bg border border-daw-border overflow-hidden cursor-pointer">
+            <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div id="spectrumContainer" class="relative h-32 rounded-xl bg-daw-bg border border-daw-border overflow-hidden">
+            <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+            <div class="absolute bottom-1.5 left-3 right-3 flex justify-between text-[10px] font-mono text-slate-500 pointer-events-none">
+              <span>40Hz</span>
+              <span>120Hz</span>
+              <span>350Hz</span>
+              <span>1kHz</span>
+              <span>3kHz</span>
+              <span>8kHz</span>
+              <span>16kHz</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 rounded-2xl bg-daw-panel border border-daw-border p-4 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Master Output</span>
+              <span class="text-[10px] font-mono text-slate-400">LIMITER -0.8dB</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 bg-daw-bg p-3 rounded-xl border border-daw-border">
+              <div class="flex flex-col items-center">
+                <span class="text-[10px] font-mono text-slate-400 mb-1.5">CH L</span>
+                <div class="w-5 h-32 rounded-md bg-slate-900 border border-slate-800 p-0.5 flex flex-col justify-end overflow-hidden">
+                  <div id="meterBarL" class="w-full rounded-sm bg-gradient-to-t from-emerald-500 via-cyan-400 to-rose-500 transition-all duration-75" style="height: 6%;"></div>
+                </div>
+                <span id="dbValueL" class="text-[10px] font-mono text-slate-300 mt-1.5">-∞ dB</span>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <span class="text-[10px] font-mono text-slate-400 mb-1.5">CH R</span>
+                <div class="w-5 h-32 rounded-md bg-slate-900 border border-slate-800 p-0.5 flex flex-col justify-end overflow-hidden">
+                  <div id="meterBarR" class="w-full rounded-sm bg-gradient-to-t from-emerald-500 via-cyan-400 to-rose-500 transition-all duration-75" style="height: 6%;"></div>
+                </div>
+                <span id="dbValueR" class="text-[10px] font-mono text-slate-300 mt-1.5">-∞ dB</span>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <span class="text-[10px] font-mono text-cyan-400 mb-1.5">LUFS</span>
+                <div class="w-5 h-32 rounded-md bg-slate-900 border border-slate-800 p-0.5 flex flex-col justify-end overflow-hidden">
+                  <div id="meterBarLufs" class="w-full rounded-sm bg-gradient-to-t from-violet-600 to-cyan-400 transition-all duration-100" style="height: 8%;"></div>
+                </div>
+                <span id="lufsValue" class="text-[10px] font-mono text-cyan-300 mt-1.5">-24.0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-daw-bg border border-daw-border space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Status Peak:</span>
+              <span id="peakBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">AMAN</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Est. Loudness:</span>
+              <span id="statLoudness" class="font-mono text-slate-200">-14.0 LUFS</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Profil Aktif:</span>
+              <span id="statActivePreset" class="font-semibold text-cyan-300 truncate max-w-[115px]">Studio Clarity</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-2xl bg-daw-panel border border-daw-border p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">AI Auto-Mastering Presets</h3>
+            <p class="text-xs text-slate-400">Pilih profil karakter suara sekali klik, lalu sesuaikan secara manual di bawah jika diperlukan</p>
+          </div>
+          <button id="btnResetControls" type="button" class="px-3 py-1.5 rounded-lg bg-daw-card hover:bg-slate-800 border border-daw-border text-xs text-slate-300 transition">
+            Reset ke Standar
+          </button>
+        </div>
+
+        <div id="presetGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <div class="xl:col-span-5 rounded-2xl bg-daw-panel border border-daw-border p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">5-Band Graphic Equalizer</h3>
+              <p class="text-xs text-slate-400">Pengaturan kurva frekuensi (-12 dB hingga +12 dB)</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-daw-bg border border-daw-border text-cyan-400">BIQUAD DSP</span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-2 bg-daw-bg rounded-xl border border-daw-border p-3">
+            <div class="flex flex-col items-center">
+              <span id="eqVal0" class="text-[11px] font-mono font-semibold text-cyan-300 mb-1">0.0 dB</span>
+              <div class="eq-slider-wrapper">
+                <input id="eqSlider0" type="range" min="-12" max="12" step="0.5" value="0" class="eq-vertical" aria-label="Sub-Bass 60Hz" />
+              </div>
+              <span class="text-xs font-bold text-slate-200 mt-1">60 Hz</span>
+              <span class="text-[10px] text-slate-400 text-center">Sub-Bass</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <span id="eqVal1" class="text-[11px] font-mono font-semibold text-cyan-300 mb-1">0.0 dB</span>
+              <div class="eq-slider-wrapper">
+                <input id="eqSlider1" type="range" min="-12" max="12" step="0.5" value="0" class="eq-vertical" aria-label="Bass 200Hz" />
+              </div>
+              <span class="text-xs font-bold text-slate-200 mt-1">200 Hz</span>
+              <span class="text-[10px] text-slate-400 text-center">Bass</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <span id="eqVal2" class="text-[11px] font-mono font-semibold text-cyan-300 mb-1">0.0 dB</span>
+              <div class="eq-slider-wrapper">
+                <input id="eqSlider2" type="range" min="-12" max="12" step="0.5" value="0" class="eq-vertical" aria-label="Mid 1kHz" />
+              </div>
+              <span class="text-xs font-bold text-slate-200 mt-1">1 kHz</span>
+              <span class="text-[10px] text-slate-400 text-center">Mid</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <span id="eqVal3" class="text-[11px] font-mono font-semibold text-cyan-300 mb-1">0.0 dB</span>
+              <div class="eq-slider-wrapper">
+                <input id="eqSlider3" type="range" min="-12" max="12" step="0.5" value="0" class="eq-vertical" aria-label="Presence 4kHz" />
+              </div>
+              <span class="text-xs font-bold text-slate-200 mt-1">4 kHz</span>
+              <span class="text-[10px] text-slate-400 text-center">Presence</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <span id="eqVal4" class="text-[11px] font-mono font-semibold text-cyan-300 mb-1">0.0 dB</span>
+              <div class="eq-slider-wrapper">
+                <input id="eqSlider4" type="range" min="-12" max="12" step="0.5" value="0" class="eq-vertical" aria-label="Brilliance 10kHz" />
+              </div>
+              <span class="text-xs font-bold text-slate-200 mt-1">10 kHz</span>
+              <span class="text-[10px] text-slate-400 text-center">Air / Kilau</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 rounded-2xl bg-daw-panel border border-daw-border p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Dynamics & Pembersih Noise</h3>
+              <p class="text-xs text-slate-400">Kompresi master & filter penghilang desis</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-daw-bg border border-daw-border text-violet-400">DYNAMICS</span>
+          </div>
+
+          <div class="space-y-3.5 bg-daw-bg p-3.5 rounded-xl border border-daw-border">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-200">Noise Gate / De-Hiss Filter</span>
+                <span id="valDeHiss" class="font-mono text-cyan-300">0%</span>
+              </div>
+              <input id="sliderDeHiss" type="range" min="0" max="100" step="1" value="0" class="w-full daw-slider" />
+              <p class="text-[10px] text-slate-500 mt-0.5">Meredam desis frekuensi ultra-tinggi & noise latar halus</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-200">Compressor Threshold</span>
+                <span id="valCompThreshold" class="font-mono text-cyan-300">-18 dB</span>
+              </div>
+              <input id="sliderCompThreshold" type="range" min="-45" max="0" step="1" value="-18" class="w-full daw-slider" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-200">Compressor Ratio</span>
+                <span id="valCompRatio" class="font-mono text-cyan-300">3.0 : 1</span>
+              </div>
+              <input id="sliderCompRatio" type="range" min="1" max="12" step="0.5" value="3" class="w-full daw-slider" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-200">Makeup Gain (Output)</span>
+                <span id="valMakeupGain" class="font-mono text-emerald-300">+0.0 dB</span>
+              </div>
+              <input id="sliderMakeupGain" type="range" min="-6" max="12" step="0.5" value="0" class="w-full daw-slider" />
+            </div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-3 rounded-2xl bg-daw-panel border border-daw-border p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Spatial & Analog Color</h3>
+              <p class="text-xs text-slate-400">Dimensi stereo & kehangatan</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-daw-bg border border-daw-border text-amber-400">COLOR</span>
+          </div>
+
+          <div class="space-y-4 bg-daw-bg p-3.5 rounded-xl border border-daw-border">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-200">Stereo Widener</span>
+                <span id="valStereoWidth" class="font-mono text-cyan-300">100%</span>
+              </div>
+              <input id="sliderStereoWidth" type="range" min="50" max="180" step="5" value="100" class="w-full daw-slider" />
+              <p class="text-[10px] text-slate-500 mt-0.5">Memperluas ruang suara kanan & kiri (Mid/Side)</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-200">Warmth / Saturation</span>
+                <span id="valWarmth" class="font-mono text-amber-300">0%</span>
+              </div>
+              <input id="sliderWarmth" type="range" min="0" max="100" step="1" value="0" class="w-full daw-slider" />
+              <p class="text-[10px] text-slate-500 mt-0.5">Menambah harmonik tabung analog yang hangat</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-200">Studio Ambience (Reverb)</span>
+                <span id="valReverb" class="font-mono text-violet-300">0%</span>
+              </div>
+              <input id="sliderReverb" type="range" min="0" max="45" step="1" value="0" class="w-full daw-slider" />
+              <p class="text-[10px] text-slate-500 mt-0.5">Gema ruang akustik studio alami & halus</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-daw-border bg-daw-panel/60 py-3 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>SONICFLOW AI — AI Audio Enhancer & Mastering Studio by TOLEO</span>
+      <span class="font-mono">32-Bit Float DSP • MP3 (192/320kbps) & WAV Export • Android/Desktop Ready</span>
+    </div>
+  </footer>
+
+  <script>
+    const MASTERING_PRESETS = [
+      {
+        id: 'standar',
+        name: 'Standar (Flat)',
+        desc: 'Sinyal bersih tanpa pewarnaan EQ berlebih',
+        badge: 'FLAT',
+        eq: [0, 0, 0, 0, 0],
+        deHiss: 0,
+        compThreshold: -18,
+        compRatio: 2.0,
+        makeupGain: 0,
+        stereoWidth: 100,
+        warmth: 0,
+        reverb: 0
+      },
+      {
+        id: 'studio_clarity',
+        name: 'Studio Clarity',
+        desc: 'Jernih, seimbang, detail vokal & instrumen tajam',
+        badge: 'AI REC',
+        eq: [1.5, -1.0, 1.0, 3.0, 3.5],
+        deHiss: 22,
+        compThreshold: -20,
+        compRatio: 3.0,
+        makeupGain: 2.0,
+        stereoWidth: 120,
+        warmth: 15,
+        reverb: 8
+      },
+      {
+        id: 'bass_punch',
+        name: 'Bass Boost & Punchy',
+        desc: 'Sub-bass dalam, kick bertenaga & dinamika ketat',
+        badge: 'CLUB',
+        eq: [5.5, 2.5, -1.5, 2.0, 2.5],
+        deHiss: 15,
+        compThreshold: -22,
+        compRatio: 4.0,
+        makeupGain: 2.5,
+        stereoWidth: 125,
+        warmth: 25,
+        reverb: 5
+      },
+      {
+        id: 'vocal_shine',
+        name: 'Vocal & Acoustic Shine',
+        desc: 'Menonjolkan kejernihan vokal, gitar & ruang alami',
+        badge: 'VOCAL',
+        eq: [-1.5, -2.0, 2.0, 4.5, 4.0],
+        deHiss: 35,
+        compThreshold: -24,
+        compRatio: 3.5,
+        makeupGain: 3.0,
+        stereoWidth: 115,
+        warmth: 18,
+        reverb: 16
+      },
+      {
+        id: 'warm_vintage',
+        name: 'Warm Vintage Tape',
+        desc: 'Karakter analog hangat, lembut di telinga & kaya harmonik',
+        badge: 'ANALOG',
+        eq: [2.5, 2.0, 0.5, -1.0, -1.5],
+        deHiss: 40,
+        compThreshold: -21,
+        compRatio: 3.0,
+        makeupGain: 2.0,
+        stereoWidth: 110,
+        warmth: 55,
+        reverb: 12
+      },
+      {
+        id: 'radio_ready',
+        name: 'Loud & Radio Ready',
+        desc: 'Maksimal loudness, padat & siap distribusi streaming',
+        badge: 'MASTER',
+        eq: [3.0, 1.5, 1.5, 3.5, 4.0],
+        deHiss: 20,
+        compThreshold: -26,
+        compRatio: 5.0,
+        makeupGain: 4.5,
+        stereoWidth: 135,
+        warmth: 30,
+        reverb: 6
+      }
+    ];
+
+    const state = {
+      audioCtx: null,
+      audioBuffer: null,
+      sourceNode: null,
+      isPlaying: false,
+      isLooping: true,
+      startTime: 0,
+      pauseOffset: 0,
+      duration: 0,
+      fileName: '',
+      isEnhancedMode: true,
+      activePresetId: 'studio_clarity',
+      params: {
+        eq: [1.5, -1.0, 1.0, 3.0, 3.5],
+        deHiss: 22,
+        compThreshold: -20,
+        compRatio: 3.0,
+        makeupGain: 2.0,
+        stereoWidth: 120,
+        warmth: 15,
+        reverb: 8
+      },
+      nodes: null,
+      waveformPeaks: [],
+      animFrameId: null
+    };
+
+    const dom = {
+      toastContainer: document.getElementById('toastContainer'),
+      dropzoneSection: document.getElementById('dropzoneSection'),
+      studioWorkspace: document.getElementById('studioWorkspace'),
+      audioFileInput: document.getElementById('audioFileInput'),
+      btnBrowseDropzone: document.getElementById('btnBrowseDropzone'),
+      btnDemoDropzone: document.getElementById('btnDemoDropzone'),
+      btnLoadDemoTop: document.getElementById('btnLoadDemoTop'),
+      fileBadge: document.getElementById('fileBadge'),
+      fileNameDisplay: document.getElementById('fileNameDisplay'),
+      fileMetaDisplay: document.getElementById('fileMetaDisplay'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      iconPlay: document.getElementById('iconPlay'),
+      iconPause: document.getElementById('iconPause'),
+      playPauseLabel: document.getElementById('playPauseLabel'),
+      btnStop: document.getElementById('btnStop'),
+      btnLoop: document.getElementById('btnLoop'),
+      currentTimeText: document.getElementById('currentTimeText'),
+      durationTimeText: document.getElementById('durationTimeText'),
+      btnModeOriginal: document.getElementById('btnModeOriginal'),
+      btnModeEnhanced: document.getElementById('btnModeEnhanced'),
+      activeChainBadge: document.getElementById('activeChainBadge'),
+      btnAiAnalyze: document.getElementById('btnAiAnalyze'),
+      exportFormatSelect: document.getElementById('exportFormatSelect'),
+      btnExportAudio: document.getElementById('btnExportAudio'),
+      exportBtnText: document.getElementById('exportBtnText'),
+      waveformContainer: document.getElementById('waveformContainer'),
+      waveformCanvas: document.getElementById('waveformCanvas'),
+      spectrumContainer: document.getElementById('spectrumContainer'),
+      spectrumCanvas: document.getElementById('spectrumCanvas'),
+      meterBarL: document.getElementById('meterBarL'),
+      meterBarR: document.getElementById('meterBarR'),
+      meterBarLufs: document.getElementById('meterBarLufs'),
+      dbValueL: document.getElementById('dbValueL'),
+      dbValueR: document.getElementById('dbValueR'),
+      lufsValue: document.getElementById('lufsValue'),
+      peakBadge: document.getElementById('peakBadge'),
+      statLoudness: document.getElementById('statLoudness'),
+      statActivePreset: document.getElementById('statActivePreset'),
+      presetGrid: document.getElementById('presetGrid'),
+      btnResetControls: document.getElementById('btnResetControls'),
+      eqSliders: [0, 1, 2, 3, 4].map(i => document.getElementById(`eqSlider${i}`)),
+      eqVals: [0, 1, 2, 3, 4].map(i => document.getElementById(`eqVal${i}`)),
+      sliderDeHiss: document.getElementById('sliderDeHiss'),
+      valDeHiss: document.getElementById('valDeHiss'),
+      sliderCompThreshold: document.getElementById('sliderCompThreshold'),
+      valCompThreshold: document.getElementById('valCompThreshold'),
+      sliderCompRatio: document.getElementById('sliderCompRatio'),
+      valCompRatio: document.getElementById('valCompRatio'),
+      sliderMakeupGain: document.getElementById('sliderMakeupGain'),
+      valMakeupGain: document.getElementById('valMakeupGain'),
+      sliderStereoWidth: document.getElementById('sliderStereoWidth'),
+      valStereoWidth: document.getElementById('valStereoWidth'),
+      sliderWarmth: document.getElementById('sliderWarmth'),
+      valWarmth: document.getElementById('valWarmth'),
+      sliderReverb: document.getElementById('sliderReverb'),
+      valReverb: document.getElementById('valReverb'),
+    };
+
+    function showToast(message, type = 'info') {
+      if (!dom.toastContainer) return;
+      const colors = {
+        info: 'border-cyan-500/50 bg-slate-900/95 text-cyan-100',
+        success: 'border-emerald-500/50 bg-slate-900/95 text-emerald-100',
+        error: 'border-rose-500/50 bg-slate-900/95 text-rose-100',
+      };
+      const badgeColors = {
+        info: 'bg-cyan-500',
+        success: 'bg-emerald-500',
+        error: 'bg-rose-500',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs sm:text-sm transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full shrink-0 ${badgeColors[type] || badgeColors.info}"></span>
+        <span class="leading-snug">${message}</span>
+      `;
+      dom.toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) seconds = 0;
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function dbToGain(db) {
+      return Math.pow(10, db / 20);
+    }
+
+    function gainToDb(gain) {
+      if (gain <= 0.00001) return -100;
+      return 20 * Math.log10(gain);
+    }
+
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    function makeWarmthCurve(amount) {
+      const samples = 44100;
+      const curve = new Float32Array(samples);
+      const k = amount * 2.5;
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        if (k === 0) {
+          curve[i] = x;
+        } else {
+          curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x));
+        }
+      }
+      return curve;
+    }
+
+    function createStudioImpulse(ctx, duration = 1.1, decay = 3.2) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * duration);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env * 0.5;
+        }
+      }
+      return impulse;
+    }
+
+    function buildDspGraph(ctx, params) {
+      const inputNode = ctx.createGain();
+      const bypassGain = ctx.createGain();
+      inputNode.connect(bypassGain);
+
+      const highpass = ctx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.value = 25;
+
+      const deHissFilter = ctx.createBiquadFilter();
+      deHissFilter.type = 'lowpass';
+      deHissFilter.Q.value = 0.7;
+      deHissFilter.frequency.value = 20000 - (params.deHiss / 100) * 10500;
+
+      const freqs = [60, 200, 1000, 4000, 10000];
+      const eqFilters = freqs.map((freq, idx) => {
+        const filter = ctx.createBiquadFilter();
+        filter.type = idx === 0 ? 'lowshelf' : (idx === 4 ? 'highshelf' : 'peaking');
+        filter.frequency.value = freq;
+        filter.Q.value = 1.1;
+        filter.gain.value = params.eq[idx];
+        return filter;
+      });
+
+      const warmthShaper = ctx.createWaveShaper();
+      warmthShaper.curve = makeWarmthCurve(params.warmth / 100);
+      warmthShaper.oversample = '2x';
+
+      const splitter = ctx.createChannelSplitter(2);
+      const merger = ctx.createChannelMerger(2);
+
+      const midL = ctx.createGain(); midL.gain.value = 0.5;
+      const midR = ctx.createGain(); midR.gain.value = 0.5;
+      const sideL = ctx.createGain(); sideL.gain.value = 0.5;
+      const sideR = ctx.createGain(); sideR.gain.value = -0.5;
+
+      const midBus = ctx.createGain();
+      const sideBus = ctx.createGain();
+      sideBus.gain.value = params.stereoWidth / 100;
+
+      const outLFromMid = ctx.createGain(); outLFromMid.gain.value = 1;
+      const outLFromSide = ctx.createGain(); outLFromSide.gain.value = 1;
+      const outRFromMid = ctx.createGain(); outRFromMid.gain.value = 1;
+      const outRFromSide = ctx.createGain(); outRFromSide.gain.value = -1;
+
+      splitter.connect(midL, 0);
+      splitter.connect(midR, 1);
+      midL.connect(midBus);
+      midR.connect(midBus);
+
+      splitter.connect(sideL, 0);
+      splitter.connect(sideR, 1);
+      sideL.connect(sideBus);
+      sideR.connect(sideBus);
+
+      midBus.connect(outLFromMid);
+      sideBus.connect(outLFromSide);
+      outLFromMid.connect(merger, 0, 0);
+      outLFromSide.connect(merger, 0, 0);
+
+      midBus.connect(outRFromMid);
+      sideBus.connect(outRFromSide);
+      outRFromMid.connect(merger, 0, 1);
+      outRFromSide.connect(merger, 0, 1);
+
+      const dryGain = ctx.createGain();
+      const wetGain = ctx.createGain();
+      const convolver = ctx.createConvolver();
+      convolver.buffer = createStudioImpulse(ctx, 1.0, 3.5);
+      const wetAmount = (params.reverb / 100) * 0.65;
+      dryGain.gain.value = 1 - wetAmount * 0.25;
+      wetGain.gain.value = wetAmount;
+
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = params.compThreshold;
+      compressor.knee.value = 12;
+      compressor.ratio.value = params.compRatio;
+      compressor.attack.value = 0.008;
+      compressor.release.value = 0.18;
+
+      const makeupGain = ctx.createGain();
+      makeupGain.gain.value = dbToGain(params.makeupGain);
+
+      const safetyLimiter = ctx.createDynamicsCompressor();
+      safetyLimiter.threshold.value = -0.8;
+      safetyLimiter.knee.value = 0;
+      safetyLimiter.ratio.value = 20;
+      safetyLimiter.attack.value = 0.001;
+      safetyLimiter.release.value = 0.08;
+
+      const enhancedGain = ctx.createGain();
+
+      inputNode.connect(highpass);
+      highpass.connect(deHissFilter);
+
+      let prevNode = deHissFilter;
+      eqFilters.forEach(f => {
+        prevNode.connect(f);
+        prevNode = f;
+      });
+
+      prevNode.connect(warmthShaper);
+      warmthShaper.connect(splitter);
+
+      merger.connect(dryGain);
+      merger.connect(convolver);
+      convolver.connect(wetGain);
+
+      dryGain.connect(compressor);
+      wetGain.connect(compressor);
+
+      compressor.connect(makeupGain);
+      makeupGain.connect(safetyLimiter);
+      safetyLimiter.connect(enhancedGain);
+
+      const masterOut = ctx.createGain();
+      bypassGain.connect(masterOut);
+      enhancedGain.connect(masterOut);
+
+      bypassGain.gain.value = state.isEnhancedMode ? 0 : 1;
+      enhancedGain.gain.value = state.isEnhancedMode ? 1 : 0;
+
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.82;
+
+      const meterSplitter = ctx.createChannelSplitter(2);
+      const analyserL = ctx.createAnalyser();
+      const analyserR = ctx.createAnalyser();
+      analyserL.fftSize = 512;
+      analyserR.fftSize = 512;
+
+      masterOut.connect(analyser);
+      masterOut.connect(meterSplitter);
+      meterSplitter.connect(analyserL, 0);
+      meterSplitter.connect(analyserR, 1);
+
+      return {
+        inputNode,
+        masterOut,
+        bypassGain,
+        enhancedGain,
+        deHissFilter,
+        eqFilters,
+        warmthShaper,
+        sideBus,
+        dryGain,
+        wetGain,
+        compressor,
+        makeupGain,
+        analyser,
+        analyserL,
+        analyserR
+      };
+    }
+
+    function setupRealtimeNodes() {
+      const ctx = ensureAudioContext();
+      if (state.nodes) {
+        try { state.nodes.masterOut.disconnect(); } catch (e) {}
+      }
+      state.nodes = buildDspGraph(ctx, state.params);
+      state.nodes.masterOut.connect(ctx.destination);
+    }
+
+    function updateDspParameters() {
+      if (!state.nodes || !state.audioCtx) return;
+      const now = state.audioCtx.currentTime;
+      const p = state.params;
+
+      p.eq.forEach((gainVal, i) => {
+        state.nodes.eqFilters[i].gain.setTargetAtTime(gainVal, now, 0.02);
+      });
+
+      const cutoff = 20000 - (p.deHiss / 100) * 10500;
+      state.nodes.deHissFilter.frequency.setTargetAtTime(cutoff, now, 0.02);
+
+      state.nodes.compressor.threshold.setTargetAtTime(p.compThreshold, now, 0.02);
+      state.nodes.compressor.ratio.setTargetAtTime(p.compRatio, now, 0.02);
+      state.nodes.makeupGain.gain.setTargetAtTime(dbToGain(p.makeupGain), now, 0.02);
+
+      state.nodes.sideBus.gain.setTargetAtTime(p.stereoWidth / 100, now, 0.02);
+      state.nodes.warmthShaper.curve = makeWarmthCurve(p.warmth / 100);
+
+      const wetAmount = (p.reverb / 100) * 0.65;
+      state.nodes.dryGain.gain.setTargetAtTime(1 - wetAmount * 0.25, now, 0.02);
+      state.nodes.wetGain.gain.setTargetAtTime(wetAmount, now, 0.02);
+    }
+
+    async function loadSynthesizedDemoAudio() {
+      try {
+        showToast('Menyintesis lagu demo 110 BPM...', 'info');
+        const sampleRate = 44100;
+        const duration = 12;
+        const offlineCtx = new OfflineAudioContext(2, sampleRate * duration, sampleRate);
+
+        const bpm = 110;
+        const beatDur = 60 / bpm;
+        const totalBeats = Math.floor(duration / beatDur);
+
+        const demoMaster = offlineCtx.createGain();
+        demoMaster.gain.value = 0.55;
+        demoMaster.connect(offlineCtx.destination);
+
+        const chords = [
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [130.81, 196.00, 246.94, 329.63],
+          [196.00, 246.94, 293.66, 329.63]
+        ];
+
+        for (let beat = 0; beat < totalBeats; beat++) {
+          const time = beat * beatDur;
+          const chord = chords[Math.floor(beat / 4) % chords.length];
+
+          if (beat % 2 === 0) {
+            const kickOsc = offlineCtx.createOscillator();
+            const kickGain = offlineCtx.createGain();
+            kickOsc.type = 'sine';
+            kickOsc.frequency.setValueAtTime(125, time);
+            kickOsc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+            kickGain.gain.setValueAtTime(0.75, time);
+            kickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+            kickOsc.connect(kickGain);
+            kickGain.connect(demoMaster);
+            kickOsc.start(time);
+            kickOsc.stop(time + 0.3);
+          }
+
+          if (beat % 2 === 1) {
+            const noiseLen = Math.floor(sampleRate * 0.16);
+            const noiseBuf = offlineCtx.createBuffer(1, noiseLen, sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < noiseLen; i++) data[i] = Math.random() * 2 - 1;
+
+            const noiseSrc = offlineCtx.createBufferSource();
+            noiseSrc.buffer = noiseBuf;
+            const filter = offlineCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1800;
+
+            const snareGain = offlineCtx.createGain();
+            snareGain.gain.setValueAtTime(0.32, time);
+            snareGain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+
+            noiseSrc.connect(filter);
+            filter.connect(snareGain);
+            snareGain.connect(demoMaster);
+            noiseSrc.start(time);
+          }
+
+          for (let sub = 0; sub < 2; sub++) {
+            const hatTime = time + sub * (beatDur / 2);
+            const hatLen = Math.floor(sampleRate * 0.045);
+            const hatBuf = offlineCtx.createBuffer(1, hatLen, sampleRate);
+            const hData = hatBuf.getChannelData(0);
+            for (let i = 0; i < hatLen; i++) hData[i] = Math.random() * 2 - 1;
+
+            const hatSrc = offlineCtx.createBufferSource();
+            hatSrc.buffer = hatBuf;
+            const hFilter = offlineCtx.createBiquadFilter();
+            hFilter.type = 'highpass';
+            hFilter.frequency.value = 6500;
+
+            const hGain = offlineCtx.createGain();
+            hGain.gain.setValueAtTime(sub === 0 ? 0.1 : 0.05, hatTime);
+            hGain.gain.exponentialRampToValueAtTime(0.0005, hatTime + 0.04);
+
+            hatSrc.connect(hFilter);
+            hFilter.connect(hGain);
+            hGain.connect(demoMaster);
+            hatSrc.start(hatTime);
+          }
+
+          if (beat % 4 === 0) {
+            const barDur = beatDur * 3.9;
+            chord.forEach((freq, idx) => {
+              const osc = offlineCtx.createOscillator();
+              const padGain = offlineCtx.createGain();
+              osc.type = idx === 0 ? 'triangle' : 'sawtooth';
+              osc.frequency.setValueAtTime(idx === 0 ? freq * 0.5 : freq, time);
+
+              const lp = offlineCtx.createBiquadFilter();
+              lp.type = 'lowpass';
+              lp.frequency.setValueAtTime(1400, time);
+
+              padGain.gain.setValueAtTime(0.001, time);
+              padGain.gain.linearRampToValueAtTime(idx === 0 ? 0.25 : 0.08, time + 0.12);
+              padGain.gain.exponentialRampToValueAtTime(0.001, time + barDur);
+
+              osc.connect(lp);
+              lp.connect(padGain);
+              padGain.connect(demoMaster);
+              osc.start(time);
+              osc.stop(time + barDur);
+            });
+          }
+
+          const arpFreq = chord[beat % chord.length] * 2;
+          const arpOsc = offlineCtx.createOscillator();
+          const arpGain = offlineCtx.createGain();
+          arpOsc.type = 'triangle';
+          arpOsc.frequency.setValueAtTime(arpFreq, time);
+          arpGain.gain.setValueAtTime(0.001, time);
+          arpGain.gain.linearRampToValueAtTime(0.11, time + 0.02);
+          arpGain.gain.exponentialRampToValueAtTime(0.001, time + beatDur * 0.85);
+          arpOsc.connect(arpGain);
+          arpGain.connect(demoMaster);
+          arpOsc.start(time);
+          arpOsc.stop(time + beatDur * 0.9);
+        }
+
+        const renderedBuffer = await offlineCtx.startRendering();
+        onAudioBufferLoaded(renderedBuffer, 'TOLEO_Demo_110BPM.wav');
+        showToast('Audio demo berhasil dimuat! Coba bandingkan A (Original) vs B (AI Enhanced).', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal membuat audio demo.', 'error');
+      }
+    }
+
+    async function handleFileUpload(file) {
+      if (!file) return;
+      try {
+        showToast(`Memuat "${file.name}"...`, 'info');
+        const ctx = ensureAudioContext();
+        const arrayBuffer = await file.arrayBuffer();
+        const decodedBuffer = await ctx.decodeAudioData(arrayBuffer);
+        onAudioBufferLoaded(decodedBuffer, file.name);
+        showToast(`Berhasil memuat "${file.name}"!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Format file tidak didukung atau rusak. Gunakan MP3, WAV, OGG, atau M4A.', 'error');
+      }
+    }
+
+    function onAudioBufferLoaded(buffer, fileName) {
+      stopPlayback();
+      state.audioBuffer = buffer;
+      state.duration = buffer.duration;
+      state.pauseOffset = 0;
+      state.fileName = fileName;
+
+      dom.dropzoneSection.classList.add('hidden');
+      dom.studioWorkspace.classList.remove('hidden');
+      dom.fileBadge.classList.remove('hidden');
+      dom.fileBadge.classList.add('flex');
+      dom.fileNameDisplay.textContent = fileName;
+      dom.fileMetaDisplay.textContent = `• ${(buffer.sampleRate / 1000).toFixed(1)}kHz • ${buffer.numberOfChannels}ch`;
+      dom.durationTimeText.textContent = formatTime(buffer.duration);
+      dom.currentTimeText.textContent = '00:00';
+
+      setupRealtimeNodes();
+      computeWaveformPeaks(buffer);
+      resizeCanvases();
+      drawWaveform(0);
+    }
+
+    function computeWaveformPeaks(buffer) {
+      const channelL = buffer.getChannelData(0);
+      const channelR = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : channelL;
+      const numSamples = 240;
+      const blockSize = Math.floor(channelL.length / numSamples);
+      const peaks = [];
+
+      for (let i = 0; i < numSamples; i++) {
+        let max = 0;
+        const start = i * blockSize;
+        for (let j = 0; j < blockSize; j += 4) {
+          const val = (Math.abs(channelL[start + j] || 0) + Math.abs(channelR[start + j] || 0)) * 0.5;
+          if (val > max) max = val;
+        }
+        peaks.push(max);
+      }
+      state.waveformPeaks = peaks;
+    }
+
+    function startPlayback() {
+      if (!state.audioBuffer) return;
+
+      const ctx = ensureAudioContext();
+      if (!state.nodes) setupRealtimeNodes();
+
+      if (state.sourceNode) {
+        try { state.sourceNode.disconnect(); } catch (e) {}
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = state.audioBuffer;
+      source.loop = state.isLooping;
+      source.connect(state.nodes.inputNode);
+
+      const offset = state.pauseOffset % state.duration;
+      source.start(0, offset);
+
+      state.sourceNode = source;
+      state.startTime = ctx.currentTime - offset;
+      state.isPlaying = true;
+
+      source.onended = () => {
+        if (state.isPlaying && !state.isLooping) {
+          stopPlayback();
+        }
+      };
+
+      updatePlayButtonUI();
+      startVisualizationLoop();
+    }
+
+    function pausePlayback() {
+      if (!state.isPlaying || !state.audioCtx) return;
+      state.pauseOffset = (state.audioCtx.currentTime - state.startTime) % state.duration;
+      if (state.sourceNode) {
+        try { state.sourceNode.stop(); } catch (e) {}
+      }
+      state.isPlaying = false;
+      updatePlayButtonUI();
+    }
+
+    function stopPlayback() {
+      if (state.sourceNode) {
+        try { state.sourceNode.stop(); } catch (e) {}
+      }
+      state.isPlaying = false;
+      state.pauseOffset = 0;
+      dom.currentTimeText.textContent = '00:00';
+      updatePlayButtonUI();
+      drawWaveform(0);
+      resetMetersUI();
+    }
+
+    function seekToRatio(ratio) {
+      if (!state.audioBuffer) return;
+      const clamped = Math.max(0, Math.min(0.999, ratio));
+      const newOffset = clamped * state.duration;
+      const wasPlaying = state.isPlaying;
+
+      if (wasPlaying) {
+        if (state.sourceNode) {
+          try { state.sourceNode.stop(); } catch (e) {}
+        }
+        state.isPlaying = false;
+      }
+
+      state.pauseOffset = newOffset;
+      dom.currentTimeText.textContent = formatTime(newOffset);
+      drawWaveform(clamped);
+
+      if (wasPlaying) {
+        startPlayback();
+      }
+    }
+
+    function updatePlayButtonUI() {
+      if (state.isPlaying) {
+        dom.iconPlay.classList.add('hidden');
+        dom.iconPause.classList.remove('hidden');
+        dom.playPauseLabel.textContent = 'Jeda';
+        dom.btnPlayPause.classList.replace('bg-emerald-500', 'bg-amber-400');
+        dom.btnPlayPause.classList.replace('hover:bg-emerald-400', 'hover:bg-amber-300');
+      } else {
+        dom.iconPlay.classList.remove('hidden');
+        dom.iconPause.classList.add('hidden');
+        dom.playPauseLabel.textContent = 'Putar';
+        dom.btnPlayPause.classList.replace('bg-amber-400', 'bg-emerald-500');
+        dom.btnPlayPause.classList.replace('hover:bg-amber-300', 'hover:bg-emerald-400');
+      }
+    }
+
+    function setAbMode(enhanced) {
+      state.isEnhancedMode = enhanced;
+      if (state.nodes && state.audioCtx) {
+        const now = state.audioCtx.currentTime;
+        state.nodes.bypassGain.gain.setTargetAtTime(enhanced ? 0 : 1, now, 0.015);
+        state.nodes.enhancedGain.gain.setTargetAtTime(enhanced ? 1 : 0, now, 0.015);
+      }
+
+      if (enhanced) {
+        dom.btnModeEnhanced.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-md shadow-cyan-500/20';
+        dom.btnModeOriginal.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white';
+        dom.activeChainBadge.textContent = 'MODE: AI ENHANCED AKTIF';
+        dom.activeChainBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+      } else {
+        dom.btnModeOriginal.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-700 text-white shadow-md';
+        dom.btnModeEnhanced.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white';
+        dom.activeChainBadge.textContent = 'MODE: ORIGINAL (BYPASS)';
+        dom.activeChainBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 border border-slate-600';
+      }
+      drawWaveform(state.duration ? state.pauseOffset / state.duration : 0);
+    }
+
+    function runAiAutoAnalyze() {
+      const buf = state.audioBuffer;
+      if (!buf) return;
+
+      const data = buf.getChannelData(0);
+      let sumSq = 0;
+      let peak = 0;
+      const step = Math.max(1, Math.floor(data.length / 50000));
+      let count = 0;
+
+      for (let i = 0; i < data.length; i += step) {
+        const abs = Math.abs(data[i]);
+        if (abs > peak) peak = abs;
+        sumSq += data[i] * data[i];
+        count++;
+      }
+
+      const rms = Math.sqrt(sumSq / count);
+      const rmsDb = gainToDb(rms);
+      const crestDb = gainToDb(peak) - rmsDb;
+
+      const targetRmsDb = -14.5;
+      const suggestedMakeup = Math.max(0, Math.min(8, Number((targetRmsDb - rmsDb - 2.5).toFixed(1))));
+      const suggestedThreshold = crestDb > 14 ? -24 : -19;
+      const suggestedRatio = crestDb > 14 ? 4.0 : 3.0;
+
+      state.activePresetId = 'ai_custom';
+      state.params = {
+        eq: [2.0, -1.0, 1.2, 3.2, 3.8],
+        deHiss: 25,
+        compThreshold: suggestedThreshold,
+        compRatio: suggestedRatio,
+        makeupGain: suggestedMakeup,
+        stereoWidth: 122,
+        warmth: 20,
+        reverb: 8
+      };
+
+      setAbMode(true);
+      syncUiFromParams('AI Smart Master');
+      updateDspParameters();
+      renderPresetButtons();
+
+      showToast(`AI Auto-Analyze Selesai: RMS ${rmsDb.toFixed(1)} dB • Makeup Gain +${suggestedMakeup} dB.`, 'success');
+    }
+
+    function resetMetersUI() {
+      dom.meterBarL.style.height = '6%';
+      dom.meterBarR.style.height = '6%';
+      dom.meterBarLufs.style.height = '8%';
+      dom.dbValueL.textContent = '-∞ dB';
+      dom.dbValueR.textContent = '-∞ dB';
+      dom.lufsValue.textContent = '-24.0';
+    }
+
+    function startVisualizationLoop() {
+      if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+
+      function loop() {
+        if (!state.isPlaying || !state.audioCtx) return;
+
+        const elapsed = (state.audioCtx.currentTime - state.startTime) % state.duration;
+        const progress = state.duration > 0 ? elapsed / state.duration : 0;
+        dom.currentTimeText.textContent = formatTime(elapsed);
+
+        drawWaveform(progress);
+        drawSpectrumAndMeters();
+
+        state.animFrameId = requestAnimationFrame(loop);
+      }
+
+      state.animFrameId = requestAnimationFrame(loop);
+    }
+
+    function drawWaveform(progressRatio = 0) {
+      const canvas = dom.waveformCanvas;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width || 600;
+      const height = rect.height || 112;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#0b0e14';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, height / 2);
+      ctx.lineTo(width, height / 2);
+      ctx.stroke();
+
+      const peaks = state.waveformPeaks;
+      if (peaks && peaks.length > 0) {
+        const barWidth = width / peaks.length;
+        const midY = height / 2;
+
+        for (let i = 0; i < peaks.length; i++) {
+          const x = i * barWidth;
+          const barRatio = i / peaks.length;
+          const amp = Math.max(0.04, peaks[i]) * (height * 0.44);
+
+          if (barRatio <= progressRatio) {
+            ctx.fillStyle = state.isEnhancedMode ? '#06b6d4' : '#94a3b8';
+          } else {
+            ctx.fillStyle = 'rgba(71, 85, 105, 0.65)';
+          }
+
+          ctx.fillRect(x + 0.5, midY - amp, Math.max(1.5, barWidth - 1.2), amp * 2);
+        }
+      }
+
+      const playX = Math.max(0, Math.min(width, progressRatio * width));
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(playX, 0);
+      ctx.lineTo(playX, height);
+      ctx.stroke();
+    }
+
+    function drawSpectrumAndMeters() {
+      if (!state.nodes) return;
+      const canvas = dom.spectrumCanvas;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width || 600;
+      const height = rect.height || 128;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#0b0e14';
+      ctx.fillRect(0, 0, width, height);
+
+      const analyser = state.nodes.analyser;
+      const freqData = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(freqData);
+
+      const barCount = 64;
+      const barWidth = width / barCount;
+
+      for (let i = 0; i < barCount; i++) {
+        const logIdx = Math.floor(Math.pow(i / barCount, 1.75) * (freqData.length * 0.65));
+        const val = freqData[logIdx] || 0;
+        const norm = val / 255;
+        const barH = norm * (height - 14);
+
+        const grad = ctx.createLinearGradient(0, height, 0, height - barH);
+        grad.addColorStop(0, '#06b6d4');
+        grad.addColorStop(0.65, '#8b5cf6');
+        grad.addColorStop(1, '#f43f5e');
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(i * barWidth + 1.5, height - barH, Math.max(2, barWidth - 3), barH);
+      }
+
+      const timeL = new Float32Array(state.nodes.analyserL.fftSize);
+      const timeR = new Float32Array(state.nodes.analyserR.fftSize);
+      state.nodes.analyserL.getFloatTimeDomainData(timeL);
+      state.nodes.analyserR.getFloatTimeDomainData(timeR);
+
+      let sumL = 0, sumR = 0, peakMax = 0;
+      for (let i = 0; i < timeL.length; i++) {
+        const aL = Math.abs(timeL[i]);
+        const aR = Math.abs(timeR[i]);
+        sumL += aL * aL;
+        sumR += aR * aR;
+        if (aL > peakMax) peakMax = aL;
+        if (aR > peakMax) peakMax = aR;
+      }
+
+      const rmsL = Math.sqrt(sumL / timeL.length);
+      const rmsR = Math.sqrt(sumR / timeR.length);
+      const dbL = gainToDb(rmsL);
+      const dbR = gainToDb(rmsR);
+      const lufs = Math.max(-42, Math.min(-4, (dbL + dbR) * 0.5 - 0.7));
+
+      const pctL = Math.max(5, Math.min(100, ((dbL + 48) / 48) * 100));
+      const pctR = Math.max(5, Math.min(100, ((dbR + 48) / 48) * 100));
+      const pctLufs = Math.max(6, Math.min(100, ((lufs + 42) / 38) * 100));
+
+      dom.meterBarL.style.height = `${pctL}%`;
+      dom.meterBarR.style.height = `${pctR}%`;
+      dom.meterBarLufs.style.height = `${pctLufs}%`;
+
+      dom.dbValueL.textContent = dbL <= -60 ? '-∞ dB' : `${dbL.toFixed(1)} dB`;
+      dom.dbValueR.textContent = dbR <= -60 ? '-∞ dB' : `${dbR.toFixed(1)} dB`;
+      dom.lufsValue.textContent = lufs <= -41 ? '-42.0' : lufs.toFixed(1);
+      dom.statLoudness.textContent = `${lufs.toFixed(1)} LUFS`;
+
+      if (peakMax > 0.96) {
+        dom.peakBadge.textContent = 'PEAK LIMIT';
+        dom.peakBadge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+      } else {
+        dom.peakBadge.textContent = 'AMAN';
+        dom.peakBadge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300';
+      }
+    }
+
+    function resizeCanvases() {
+      [dom.waveformCanvas, dom.spectrumCanvas].forEach(canvas => {
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+        }
+      });
+    }
+
+    function renderPresetButtons() {
+      if (!dom.presetGrid) return;
+      dom.presetGrid.innerHTML = '';
+      MASTERING_PRESETS.forEach(preset => {
+        const isActive = state.activePresetId === preset.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-3 rounded-xl border transition flex flex-col justify-between gap-1.5 ${
+          isActive
+            ? 'bg-cyan-500/15 border-cyan-400 shadow-md shadow-cyan-500/10'
+            : 'bg-daw-bg hover:bg-slate-800/80 border-daw-border'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold ${isActive ? 'text-cyan-300' : 'text-slate-100'}">${preset.name}</span>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded ${
+              isActive ? 'bg-cyan-500/30 text-cyan-200' : 'bg-slate-800 text-slate-400'
+            }">${preset.badge}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-snug">${preset.desc}</p>
+        `;
+        btn.addEventListener('click', () => applyPreset(preset));
+        dom.presetGrid.appendChild(btn);
+      });
+    }
+
+    function applyPreset(preset) {
+      state.activePresetId = preset.id;
+      state.params = {
+        eq: [...preset.eq],
+        deHiss: preset.deHiss,
+        compThreshold: preset.compThreshold,
+        compRatio: preset.compRatio,
+        makeupGain: preset.makeupGain,
+        stereoWidth: preset.stereoWidth,
+        warmth: preset.warmth,
+        reverb: preset.reverb
+      };
+      setAbMode(true);
+      syncUiFromParams(preset.name);
+      updateDspParameters();
+      renderPresetButtons();
+      showToast(`Preset "${preset.name}" diterapkan.`, 'info');
+    }
+
+    function syncUiFromParams(presetLabel = 'Kustom') {
+      const p = state.params;
+      p.eq.forEach((val, i) => {
+        dom.eqSliders[i].value = val;
+        dom.eqVals[i].textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)} dB`;
+      });
+      dom.sliderDeHiss.value = p.deHiss;
+      dom.valDeHiss.textContent = `${p.deHiss}%`;
+      dom.sliderCompThreshold.value = p.compThreshold;
+      dom.valCompThreshold.textContent = `${p.compThreshold} dB`;
+      dom.sliderCompRatio.value = p.compRatio;
+      dom.valCompRatio.textContent = `${p.compRatio.toFixed(1)} : 1`;
+      dom.sliderMakeupGain.value = p.makeupGain;
+      dom.valMakeupGain.textContent = `${p.makeupGain >= 0 ? '+' : ''}${p.makeupGain.toFixed(1)} dB`;
+      dom.sliderStereoWidth.value = p.stereoWidth;
+      dom.valStereoWidth.textContent = `${p.stereoWidth}%`;
+      dom.sliderWarmth.value = p.warmth;
+      dom.valWarmth.textContent = `${p.warmth}%`;
+      dom.sliderReverb.value = p.reverb;
+      dom.valReverb.textContent = `${p.reverb}%`;
+      dom.statActivePreset.textContent = presetLabel;
+    }
+
+    async function exportMasteredAudio() {
+      const sourceBuffer = state.audioBuffer;
+      if (!sourceBuffer) return;
+
+      const selectedFormat = dom.exportFormatSelect.value;
+      const isMp3 = selectedFormat.startsWith('mp3');
+      const bitrate = selectedFormat === 'mp3-192' ? 192 : 320;
+
+      try {
+        dom.btnExportAudio.disabled = true;
+        dom.exportBtnText.textContent = isMp3 ? 'Encoding MP3...' : 'Merender WAV...';
+        showToast(
+          isMp3
+            ? `Merender & mengonversi ke MP3 ${bitrate} kbps...`
+            : 'Merender hasil mastering ke WAV Lossless...',
+          'info'
+        );
+
+        await new Promise(resolve => setTimeout(resolve, 60));
+
+        const sampleRate = sourceBuffer.sampleRate;
+        const length = sourceBuffer.length;
+        const offlineCtx = new OfflineAudioContext(2, length, sampleRate);
+
+        const offlineGraph = buildDspGraph(offlineCtx, state.params);
+        offlineGraph.masterOut.connect(offlineCtx.destination);
+        offlineGraph.bypassGain.gain.value = 0;
+        offlineGraph.enhancedGain.gain.value = 1;
+
+        const src = offlineCtx.createBufferSource();
+        src.buffer = sourceBuffer;
+        src.connect(offlineGraph.inputNode);
+        src.start(0);
+
+        const renderedBuffer = await offlineCtx.startRendering();
+        const baseName = state.fileName.replace(/\.[^/.]+$/, '') || 'SONICFLOW_TOLEO_Master';
+
+        let outputBlob;
+        let outputFileName;
+
+        if (isMp3) {
+          if (typeof lamejs === 'undefined' || !lamejs.Mp3Encoder) {
+            throw new Error('Library MP3 Encoder belum siap. Periksa koneksi internet Anda.');
+          }
+          outputBlob = await audioBufferToMp3Blob(renderedBuffer, bitrate);
+          outputFileName = `${baseName}_TOLEO_${bitrate}kbps.mp3`;
+        } else {
+          outputBlob = audioBufferToWavBlob(renderedBuffer);
+          outputFileName = `${baseName}_TOLEO_Master.wav`;
+        }
+
+        await triggerCrossPlatformDownload(outputBlob, outputFileName);
+        showToast(`Berhasil! File "${outputFileName}" telah disimpan.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Terjadi kesalahan saat merender file audio.', 'error');
+      } finally {
+        dom.btnExportAudio.disabled = false;
+        dom.exportBtnText.textContent = 'Render & Unduh';
+      }
+    }
+
+    async function triggerCrossPlatformDownload(blob, fileName) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          window.AndroidBridge.saveBase64File(reader.result, fileName, blob.type);
+        };
+        reader.readAsDataURL(blob);
+        return;
+      }
+
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.href = downloadUrl;
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+
+      setTimeout(() => {
+        link.remove();
+        URL.revokeObjectURL(downloadUrl);
+      }, 8000);
+    }
+
+    async function audioBufferToMp3Blob(buffer, kbps = 320) {
+      const channels = Math.min(2, buffer.numberOfChannels);
+      const sampleRate = buffer.sampleRate;
+      const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
+
+      const leftFloat = buffer.getChannelData(0);
+      const rightFloat = channels > 1 ? buffer.getChannelData(1) : leftFloat;
+
+      const totalSamples = leftFloat.length;
+      const leftInt16 = new Int16Array(totalSamples);
+      const rightInt16 = new Int16Array(totalSamples);
+
+      for (let i = 0; i < totalSamples; i++) {
+        const sL = Math.max(-1, Math.min(1, leftFloat[i]));
+        leftInt16[i] = sL < 0 ? sL * 0x8000 : sL * 0x7fff;
+
+        if (channels > 1) {
+          const sR = Math.max(-1, Math.min(1, rightFloat[i]));
+          rightInt16[i] = sR < 0 ? sR * 0x8000 : sR * 0x7fff;
+        }
+      }
+
+      const mp3Data = [];
+      const blockSize = 1152;
+
+      for (let i = 0; i < totalSamples; i += blockSize) {
+        const leftChunk = leftInt16.subarray(i, i + blockSize);
+        let mp3buf;
+        if (channels === 2) {
+          const rightChunk = rightInt16.subarray(i, i + blockSize);
+          mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
+        } else {
+          mp3buf = mp3encoder.encodeBuffer(leftChunk);
+        }
+        if (mp3buf.length > 0) {
+          mp3Data.push(mp3buf);
+        }
+
+        if ((i / blockSize) % 120 === 0) {
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      const endBuf = mp3encoder.flush();
+      if (endBuf.length > 0) {
+        mp3Data.push(endBuf);
+      }
+
+      return new Blob(mp3Data, { type: 'audio/mp3' });
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const format = 1;
+      const bitDepth = 16;
+
+      const bytesPerSample = bitDepth / 8;
+      const blockAlign = numChannels * bytesPerSample;
+      const dataLength = buffer.length * blockAlign;
+      const arrayBuffer = new ArrayBuffer(44 + dataLength);
+      const view = new DataView(arrayBuffer);
+
+      function writeString(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataLength, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataLength, true);
+
+      const channels = [];
+      for (let ch = 0; ch < numChannels; ch++) {
+        channels.push(buffer.getChannelData(ch));
+      }
+
+      let offset = 44;
+      for (let i = 0; i < buffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          let sample = Math.max(-1, Math.min(1, channels[ch][i]));
+          sample = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+          view.setInt16(offset, sample, true);
+          offset += 2;
+        }
+      }
+
+      return new Blob([arrayBuffer], { type: 'audio/wav' });
+    }
+
+    function bindEvents() {
+      dom.btnBrowseDropzone.addEventListener('click', () => {
+        dom.audioFileInput.value = '';
+        dom.audioFileInput.click();
+      });
+
+      dom.audioFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFileUpload(file);
+      });
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dom.dropzoneSection.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dom.dropzoneSection.classList.add('border-cyan-400', 'bg-cyan-500/5');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dom.dropzoneSection.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dom.dropzoneSection.classList.remove('border-cyan-400', 'bg-cyan-500/5');
+        });
+      });
+
+      dom.dropzoneSection.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFileUpload(file);
+      });
+
+      dom.btnDemoDropzone.addEventListener('click', loadSynthesizedDemoAudio);
+      dom.btnLoadDemoTop.addEventListener('click', loadSynthesizedDemoAudio);
+
+      dom.btnPlayPause.addEventListener('click', () => {
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      });
+
+      dom.btnStop.addEventListener('click', stopPlayback);
+
+      dom.btnLoop.addEventListener('click', () => {
+        state.isLooping = !state.isLooping;
+        if (state.sourceNode) state.sourceNode.loop = state.isLooping;
+        dom.btnLoop.innerHTML = `
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Loop: ${state.isLooping ? 'Aktif' : 'Off'}</span>
+        `;
+        dom.btnLoop.className = state.isLooping
+          ? 'px-3 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition'
+          : 'px-3 py-2.5 rounded-xl bg-daw-card border border-daw-border text-slate-400 text-xs font-semibold flex items-center gap-1.5 transition';
+      });
+
+      dom.waveformContainer.addEventListener('click', (e) => {
+        const rect = dom.waveformContainer.getBoundingClientRect();
+        const ratio = (e.clientX - rect.left) / rect.width;
+        seekToRatio(ratio);
+      });
+
+      dom.btnModeOriginal.addEventListener('click', () => setAbMode(false));
+      dom.btnModeEnhanced.addEventListener('click', () => setAbMode(true));
+      dom.btnAiAnalyze.addEventListener('click', runAiAutoAnalyze);
+      dom.btnExportAudio.addEventListener('click', exportMasteredAudio);
+
+      dom.eqSliders.forEach((slider, idx) => {
+        slider.addEventListener('input', () => {
+          const val = Number(slider.value);
+          state.params.eq[idx] = val;
+          dom.eqVals[idx].textContent = `${val >= 0 ? '+' : ''}${val.toFixed(1)} dB`;
+          state.activePresetId = 'custom';
+          dom.statActivePreset.textContent = 'Kustom';
+          renderPresetButtons();
+          updateDspParameters();
+        });
+      });
+
+      dom.sliderDeHiss.addEventListener('input', () => {
+        state.params.deHiss = Number(dom.sliderDeHiss.value);
+        dom.valDeHiss.textContent = `${state.params.deHiss}%`;
+        updateDspParameters();
+      });
+
+      dom.sliderCompThreshold.addEventListener('input', () => {
+        state.params.compThreshold = Number(dom.sliderCompThreshold.value);
+        dom.valCompThreshold.textContent = `${state.params.compThreshold} dB`;
+        updateDspParameters();
+      });
+
+      dom.sliderCompRatio.addEventListener('input', () => {
+        state.params.compRatio = Number(dom.sliderCompRatio.value);
+        dom.valCompRatio.textContent = `${state.params.compRatio.toFixed(1)} : 1`;
+        updateDspParameters();
+      });
+
+      dom.sliderMakeupGain.addEventListener('input', () => {
+        state.params.makeupGain = Number(dom.sliderMakeupGain.value);
+        dom.valMakeupGain.textContent = `${state.params.makeupGain >= 0 ? '+' : ''}${state.params.makeupGain.toFixed(1)} dB`;
+        updateDspParameters();
+      });
+
+      dom.sliderStereoWidth.addEventListener('input', () => {
+        state.params.stereoWidth = Number(dom.sliderStereoWidth.value);
+        dom.valStereoWidth.textContent = `${state.params.stereoWidth}%`;
+        updateDspParameters();
+      });
+
+      dom.sliderWarmth.addEventListener('input', () => {
+        state.params.warmth = Number(dom.sliderWarmth.value);
+        dom.valWarmth.textContent = `${state.params.warmth}%`;
+        updateDspParameters();
+      });
+
+      dom.sliderReverb.addEventListener('input', () => {
+        state.params.reverb = Number(dom.sliderReverb.value);
+        dom.valReverb.textContent = `${state.params.reverb}%`;
+        updateDspParameters();
+      });
+
+      dom.btnResetControls.addEventListener('click', () => {
+        applyPreset(MASTERING_PRESETS[0]);
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvases();
+        drawWaveform(state.duration ? state.pauseOffset / state.duration : 0);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPresetButtons();
+      syncUiFromParams('Studio Clarity');
+      bindEvents();
+    });
+  </script>
+</body>
+</html>

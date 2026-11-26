@@ -1,0 +1,33 @@
+{
+  "name": "sonicflow-ai-toleo",
+  "version": "1.0.0",
+  "description": "AI Audio Enhancer and Mastering Studio by TOLEO",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.toleo.sonicflowai",
+    "productName": "SONICFLOW AI",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SONICFLOW AI"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
+}
